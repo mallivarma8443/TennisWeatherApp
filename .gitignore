@@ -1,0 +1,14 @@
+# Xcode
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcindex
+*.mdb
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+.derived-data-log-*

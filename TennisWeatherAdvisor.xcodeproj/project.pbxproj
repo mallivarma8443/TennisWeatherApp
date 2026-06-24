@@ -14,6 +14,9 @@
 		0B8C5F8E2FE0C597008CD9E8 /* TennisWeatherAdvisorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B8C5F8D2FE0C597008CD9E8 /* TennisWeatherAdvisorTests.swift */; };
 		0B8C5F982FE0C597008CD9E8 /* TennisWeatherAdvisorUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B8C5F972FE0C597008CD9E8 /* TennisWeatherAdvisorUITests.swift */; };
 		0B8C5F9A2FE0C597008CD9E8 /* TennisWeatherAdvisorUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B8C5F992FE0C597008CD9E8 /* TennisWeatherAdvisorUITestsLaunchTests.swift */; };
+		697904612FE7A7F4003BD3EC /* AppViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 697904602FE7A7F0003BD3EC /* AppViewModel.swift */; };
+		69F3E5BE2FEB590100A723C7 /* WeatherModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69F3E5BD2FEB58F800A723C7 /* WeatherModels.swift */; };
+		69F3E5C02FEB5AE400A723C7 /* WeatherResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69F3E5BF2FEB5AE100A723C7 /* WeatherResult.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -45,6 +48,9 @@
 		0B8C5F932FE0C597008CD9E8 /* TennisWeatherAdvisorUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TennisWeatherAdvisorUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0B8C5F972FE0C597008CD9E8 /* TennisWeatherAdvisorUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TennisWeatherAdvisorUITests.swift; sourceTree = "<group>"; };
 		0B8C5F992FE0C597008CD9E8 /* TennisWeatherAdvisorUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TennisWeatherAdvisorUITestsLaunchTests.swift; sourceTree = "<group>"; };
+		697904602FE7A7F0003BD3EC /* AppViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppViewModel.swift; sourceTree = "<group>"; };
+		69F3E5BD2FEB58F800A723C7 /* WeatherModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherModels.swift; sourceTree = "<group>"; };
+		69F3E5BF2FEB5AE100A723C7 /* WeatherResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherResult.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -95,6 +101,9 @@
 		0B8C5F7A2FE0C58E008CD9E8 /* TennisWeatherAdvisor */ = {
 			isa = PBXGroup;
 			children = (
+				69F3E5BF2FEB5AE100A723C7 /* WeatherResult.swift */,
+				69F3E5BD2FEB58F800A723C7 /* WeatherModels.swift */,
+				697904602FE7A7F0003BD3EC /* AppViewModel.swift */,
 				0B8C5F7B2FE0C58E008CD9E8 /* TennisWeatherAdvisorApp.swift */,
 				0B8C5F7D2FE0C58E008CD9E8 /* ContentView.swift */,
 				0B8C5F7F2FE0C596008CD9E8 /* Assets.xcassets */,
@@ -193,7 +202,7 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1520;
-				LastUpgradeCheck = 1520;
+				LastUpgradeCheck = 2650;
 				TargetAttributes = {
 					0B8C5F772FE0C58E008CD9E8 = {
 						CreatedOnToolsVersion = 15.2;
@@ -259,8 +268,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				69F3E5C02FEB5AE400A723C7 /* WeatherResult.swift in Sources */,
 				0B8C5F7E2FE0C58E008CD9E8 /* ContentView.swift in Sources */,
 				0B8C5F7C2FE0C58E008CD9E8 /* TennisWeatherAdvisorApp.swift in Sources */,
+				69F3E5BE2FEB590100A723C7 /* WeatherModels.swift in Sources */,
+				697904612FE7A7F4003BD3EC /* AppViewModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -331,6 +343,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -353,6 +366,7 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -392,6 +406,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -407,6 +422,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 			};
 			name = Release;
@@ -417,14 +433,18 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = TennisWeatherAdvisor/TennisWeatherAdvisor.entitlements;
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"TennisWeatherAdvisor/Preview Content\"";
 				DEVELOPMENT_TEAM = VZJYD7Q7JY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We use your location to find nearby tennis courts and check weather conditions.";
+				INFOPLIST_KEY_CFBundleDisplayName = "";
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
+				INFOPLIST_KEY_NSLocationUsageDescription = "";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We use your location to show nearby tennis court weather";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -456,14 +476,18 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = TennisWeatherAdvisor/TennisWeatherAdvisor.entitlements;
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"TennisWeatherAdvisor/Preview Content\"";
 				DEVELOPMENT_TEAM = VZJYD7Q7JY;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We use your location to find nearby tennis courts and check weather conditions.";
+				INFOPLIST_KEY_CFBundleDisplayName = "";
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
+				INFOPLIST_KEY_NSLocationUsageDescription = "";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "We use your location to show nearby tennis court weather";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -492,10 +516,10 @@
 		0B8C5FA12FE0C597008CD9E8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
 				MACOSX_DEPLOYMENT_TARGET = 13.7;
@@ -514,10 +538,10 @@
 		0B8C5FA22FE0C597008CD9E8 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
 				MACOSX_DEPLOYMENT_TARGET = 13.7;
@@ -536,9 +560,9 @@
 		0B8C5FA42FE0C597008CD9E8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
 				MACOSX_DEPLOYMENT_TARGET = 13.7;
@@ -557,9 +581,9 @@
 		0B8C5FA52FE0C597008CD9E8 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.2;
 				MACOSX_DEPLOYMENT_TARGET = 13.7;

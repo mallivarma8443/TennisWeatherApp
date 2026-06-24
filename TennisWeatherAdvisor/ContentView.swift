@@ -1,12 +1,8 @@
 import SwiftUI
-import MapKit
 
 struct ContentView: View {
 
-    @State private var courtName = ""
-    @State private var result: WeatherResult?
-    @State private var isLoading = false
-    @State private var errorText = ""
+    @StateObject var vm = AppViewModel()
 
     var body: some View {
 
@@ -20,103 +16,84 @@ struct ContentView: View {
 
             VStack(spacing: 16) {
 
-                header
-                searchBox
-                searchButton
+                Text("🎾 Tennis Weather Advisor")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity)
 
-                if isLoading {
-                    ProgressView("Analyzing court...")
-                        .padding()
+                TextField("Search tennis court...", text: $vm.courtName)
+                    .padding()
+                    .background(
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(Color.white)
+                            .shadow(radius: 2)
+                    )
+                    .foregroundColor(.black)
+                    .tint(.black)
+
+                Button("Check Playability") {
+                    vm.searchCourt()
                 }
+                .padding()
+                .frame(maxWidth: .infinity)
+                .background(Color.black)
+                .foregroundColor(.white)
+                .cornerRadius(10)
 
-                if let result = result {
-                    resultCard(result)
+                if vm.isLoading {
+                    ProgressView()
                 }
-
-                if !errorText.isEmpty {
-                    Text(errorText)
+                
+                if let weather = vm.result {
+                    ResultCardView(data: weather)
+                        .id(UUID())
+                }
+                if !vm.errorText.isEmpty {
+                    Text(vm.errorText)
                         .foregroundColor(.red)
-                        .padding()
                 }
 
                 Spacer()
+
             }
             .padding()
         }
     }
+}
 
-    // MARK: HEADER
-    var header: some View {
-        VStack(spacing: 4) {
-            Text("🎾 Tennis Weather ")
-                .font(.largeTitle)
-                .bold()
-                .foregroundColor(.white)
+struct ResultCardView: View {
 
-            Text("Know before you play")
-                .foregroundColor(.white.opacity(0.8))
-        }
-        .padding(.top, 20)
-    }
+    let data: WeatherResult
 
-    // MARK: SEARCH BOX
-    var searchBox: some View {
-        HStack {
-            Image(systemName: "magnifyingglass")
-                .foregroundColor(.gray)
-
-            TextField("Search tennis court...", text: $courtName)
-        }
-        .padding()
-        .background(Color.white)
-        .cornerRadius(12)
-        .shadow(radius: 4)
-    }
-
-    // MARK: BUTTON
-    var searchButton: some View {
-        Button(action: searchCourt) {
-            Text("Check Playability")
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.black)
-                .foregroundColor(.white)
-                .cornerRadius(12)
-        }
-    }
-    
-    func resultCard(_ data: WeatherResult) -> some View {
+    var body: some View {
 
         let color: Color =
-            data.score > 70 ? .green :
-            data.score > 40 ? .orange : .red
+            data.score > 80 ? .green :
+            data.score > 50 ? .orange : .red
 
-        return VStack(spacing: 12) {
+        VStack(spacing: 12) {
 
-            Text(data.location)
+            Text("📍 \(data.location)")
                 .font(.headline)
 
             Text(data.cityState)
-                .font(.subheadline)
                 .foregroundColor(.gray)
 
-            Divider()
-
             HStack {
-                Text("🌡 \(data.temp)°F")
-                Text("💨 \(data.wind) mph")
-                Text("🌧 \(data.rain)%")
+                Text("🌡 \(String(data.temp))°F")
+                Text("💨 \(String(data.wind)) mph")
+                Text("🌧 \(String(data.rain))%")
             }
             .font(.caption)
-
-            Divider()
 
             ZStack {
                 Circle()
                     .stroke(color.opacity(0.2), lineWidth: 14)
 
                 Circle()
-                    .trim(from: 0, to: CGFloat(data.score) / 100)
+                    .trim(from: 0, to: min(CGFloat(data.score) / 100, 0.99))
                     .stroke(color, lineWidth: 14)
                     .rotationEffect(.degrees(-90))
 
@@ -127,198 +104,24 @@ struct ContentView: View {
             .frame(width: 110, height: 110)
 
             Text(data.status)
-                .font(.title2)
-                .bold()
                 .foregroundColor(color)
+                .font(.headline)
         }
         .padding()
         .background(Color.white)
         .cornerRadius(20)
         .shadow(radius: 10)
-    }
+        .onAppear {
+             print("Location:", data.location)
+             print("Temp:", data.temp)
+             print("Wind:", data.wind)
+             print("Rain:", data.rain)
+             print("Score:", data.score)
+             print("Running build:",
+                          Bundle.main.infoDictionary?["CFBundleVersion"] ?? "Unknown")
 
-    // MARK: SEARCH COURT (FIXED LOGIC)
-    func searchCourt() {
-
-        errorText = ""
-        result = nil
-        isLoading = true
-
-        let request = MKLocalSearch.Request()
-        request.naturalLanguageQuery = "tennis court \(courtName)"
-
-        MKLocalSearch(request: request).start { response, _ in
-
-            guard let items = response?.mapItems, !items.isEmpty else {
-                DispatchQueue.main.async {
-                    self.isLoading = false
-                    self.errorText = "❌ No tennis court found"
-                }
-                return
-            }
-
-            // 🔥 IMPROVED RANKING (FIX FOR MCFARLIN ISSUE)
-            let ranked = items.sorted { a, b in
-                scoreMatch(a) > scoreMatch(b)
-            }
-
-            guard let bestMatch = ranked.first else {
-                DispatchQueue.main.async {
-                    self.isLoading = false
-                    self.errorText = "❌ No valid court found"
-                }
-                return
-            }
-
-            if !isTennisPlace(bestMatch) {
-                DispatchQueue.main.async {
-                    self.isLoading = false
-                    self.errorText = "❌ Not a tennis court"
-                }
-                return
-            }
-
-            let lat = bestMatch.placemark.coordinate.latitude
-            let lon = bestMatch.placemark.coordinate.longitude
-
-            let name = bestMatch.name ?? courtName
-
-            let city = bestMatch.placemark.locality ?? "Unknown City"
-            let state = bestMatch.placemark.administrativeArea ?? ""
-
-            fetchWeather(
-                lat: lat,
-                lon: lon,
-                name: name,
-                cityState: "\(city), \(state)"
-            )
+                    print("Version:",
+                          Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "Unknown")
         }
     }
-
-    // MARK: SCORE MATCH (IMPORTANT FIX)
-    func scoreMatch(_ item: MKMapItem) -> Int {
-
-        let name = (item.name ?? "").lowercased()
-        let query = courtName.lowercased()
-
-        var score = 0
-
-        // exact match boost (VERY IMPORTANT)
-        if name.contains(query) {
-            score += 200
-        }
-
-        // UTSA fix
-        if query.contains("utsa") && name.contains("utsa") {
-            score += 300
-        }
-
-        // tennis boost
-        if name.contains("tennis") {
-            score += 50
-        }
-
-        return score
-    }
-
-    // MARK: VALIDATION
-    func isTennisPlace(_ item: MKMapItem) -> Bool {
-
-        let name = (item.name ?? "").lowercased()
-
-        return [
-            "tennis",
-            "tennis center",
-            "tennis court",
-            "tennis club",
-            "racquet",
-            "sports",
-            "athletic",
-            "brennan high school",
-            "UTH Tennis Courts"
-        ].contains { name.contains($0) }
-    }
-
-    // MARK: WEATHER API
-    func fetchWeather(lat: Double, lon: Double, name: String, cityState: String) {
-
-        let urlString =
-        "https://api.open-meteo.com/v1/forecast?latitude=\(lat)&longitude=\(lon)&current=temperature_2m,wind_speed_10m&hourly=precipitation_probability"
-
-        guard let url = URL(string: urlString) else { return }
-
-        URLSession.shared.dataTask(with: url) { data, _, _ in
-
-            guard let data = data else { return }
-
-            do {
-                let weather = try JSONDecoder().decode(WeatherResponse.self, from: data)
-
-                let temp = Int(weather.current.temperature_2m)
-                let wind = Int(weather.current.wind_speed_10m)
-                let rain = Int(weather.hourly.precipitation_probability.first ?? 0)
-
-                let score = calculateScore(rain: Double(rain), wind: Double(wind), temp: Double(temp))
-
-                let status =
-                    score > 70 ? "✅ PLAY" :
-                    score > 40 ? "⚠️ RISKY" :
-                    "❌ DON'T PLAY"
-
-                DispatchQueue.main.async {
-                    self.isLoading = false
-
-                    self.result = WeatherResult(
-                        location: name,
-                        cityState: cityState,
-                        temp: temp,
-                        wind: wind,
-                        rain: rain,
-                        score: score,
-                        status: status
-                    )
-                }
-
-            } catch {
-                DispatchQueue.main.async {
-                    self.isLoading = false
-                    self.errorText = "❌ Weather error"
-                }
-            }
-
-        }.resume()
-    }
-
-    func calculateScore(rain: Double, wind: Double, temp: Double) -> Int {
-        var score = 100
-        if rain > 40 { score -= 50 }
-        if wind > 20 { score -= 30 }
-        if temp > 100 { score -= 20 }
-        return max(score, 0)
-    }
-}
-
-// MARK: MODEL
-struct WeatherResult {
-    let location: String
-    let cityState: String
-    let temp: Int
-    let wind: Int
-    let rain: Int
-    let score: Int
-    let status: String
-}
-
-struct WeatherResponse: Codable {
-    let current: CurrentWeather
-    let hourly: HourlyWeather
-}
-
-struct CurrentWeather: Codable {
-    let temperature_2m: Double
-    let wind_speed_10m: Double
-}
-
-struct HourlyWeather: Codable {
-    let precipitation_probability: [Double]
 }
