@@ -12,15 +12,25 @@ class AppViewModel: ObservableObject {
 
     func searchCourt() {
 
+        let searchText = courtName.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // Don't search if textbox is empty
+        guard !searchText.isEmpty else {
+            self.result = nil
+            self.errorText = ""
+            self.isLoading = false
+            return
+        }
+
         self.result = nil
         self.isLoading = true
         self.errorText = ""
 
-        print("🔍 Searching:", courtName)
+        print("🔍 Searching:", searchText)
 
         let request = MKLocalSearch.Request()
-        
-        request.naturalLanguageQuery = courtName
+
+        request.naturalLanguageQuery = "tennis court \(searchText)"
 
         MKLocalSearch(request: request).start { [weak self] response, error in
             guard let self = self else { return }
@@ -52,30 +62,28 @@ class AppViewModel: ObservableObject {
 
             // Exact match
             let exactMatch = items.first {
-                ($0.name ?? "")
-                    .lowercased()
-                    .contains(self.courtName.lowercased())
+                ($0.name ?? "").lowercased().contains(searchText.lowercased())
             }
 
-            // Fallback to nearest tennis court
-            let bestCourt =
-                exactMatch ??
-                self.findNearestTennisCourt(from: items)
+            let tennisCourts = items.filter { self.isTennisCourt($0) }
 
-            guard let best = bestCourt else {
+            guard let best =
+                    exactMatch ??
+                    tennisCourts.first ??
+                    self.findNearestTennisCourt(from: items) else {
 
                 Task { @MainActor in
                     self.isLoading = false
-                    self.errorText = "❌ Court not found nearby"
+                    self.errorText = "❌ No tennis court found"
                 }
-
                 return
             }
+
 
             let lat = best.placemark.coordinate.latitude
             let lon = best.placemark.coordinate.longitude
 
-            let name = best.name ?? self.courtName
+            let name = best.name ?? searchText
 
             let city = best.placemark.locality ?? "Unknown City"
             let state = best.placemark.administrativeArea ?? ""
@@ -94,11 +102,31 @@ class AppViewModel: ObservableObject {
             )
         }
     }
+    
+    func isTennisCourt(_ item: MKMapItem) -> Bool {
+
+        let name = (item.name ?? "").lowercased()
+
+        let keywords = [
+            "tennis",
+            "tennis center",
+            "tennis court",
+            "tennis club",
+            "racquet",
+            "racket"
+        ]
+
+        return keywords.contains { keyword in
+            name.contains(keyword)
+        }
+    }
 
     func fetchWeather(lat: Double, lon: Double, name: String, cityState: String) {
 
+       
         let urlString =
-        "https://api.open-meteo.com/v1/forecast?latitude=\(lat)&longitude=\(lon)&current=temperature_2m,wind_speed_10m,precipitation&hourly=precipitation_probability"
+        "https://api.open-meteo.com/v1/forecast?latitude=\(lat)&longitude=\(lon)&current=temperature_2m,wind_speed_10m,precipitation&hourly=precipitation_probability&temperature_unit=fahrenheit&wind_speed_unit=mph"
+        
 
         guard let url = URL(string: urlString) else { return }
 
@@ -112,12 +140,11 @@ class AppViewModel: ObservableObject {
 
                 let temp = Int(weather.current.temperature_2m)
                 let wind = Int(weather.current.wind_speed_10m)
-
-                let currentPrecipitation = weather.current.precipitation
-                let rainProbability =
-                Int(weather.hourly.precipitation_probability.first ?? 0)
-
-                let rain = rainProbability
+        
+                let currentPrecipitation = weather.current.precipitation ?? 0
+            
+                let rainProbability = weather.hourly.precipitation_probability.first ?? 0
+                let rain = Int(rainProbability)
 
                 print("Current Precipitation:", currentPrecipitation)
                 print("Rain Probability:", rainProbability)
@@ -177,26 +204,32 @@ class AppViewModel: ObservableObject {
 
         var score = 100
 
-        // raining right now
+        // 🌧 Rain (highest priority)
         if currentPrecipitation > 0.1 {
             return 0
         }
 
-        if rainProbability > 80 {
-            score -= 60
-        } else if rainProbability > 60 {
+        if rainProbability > 70 {
             score -= 40
         } else if rainProbability > 40 {
             score -= 20
         }
 
-        if wind > 25 {
+        // 💨 Wind (smooth penalty)
+        if wind > 20 {
             score -= 30
         } else if wind > 15 {
-            score -= 15
+            score -= 20
+        } else if wind > 10 {
+            score -= 10
         }
 
-        if temp > 100 || temp < 40 {
+        // 🌡 Temperature in Fahrenheit
+        if temp >= 65 && temp <= 90 {
+            score += 0
+        } else if temp >= 50 && temp <= 100 {
+            score -= 10
+        } else {
             score -= 20
         }
 
